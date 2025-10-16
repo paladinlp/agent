@@ -16,11 +16,14 @@ from langchain_core.runnables import RunnablePassthrough, RunnableBranch
 from langchain_openai import ChatOpenAI
 import os
 from dotenv import load_dotenv
+
 load_dotenv()
-llm = ChatOpenAI(temperature=0, api_key=os.environ.get('DEEPSEEK_API_KEY'),
-    base_url="https://api.deepseek.com/v1", model="deepseek-chat")
-
-
+llm = ChatOpenAI(
+    temperature=0,
+    api_key=os.environ.get('DEEPSEEK_API_KEY'),
+    base_url="https://api.deepseek.com/v1",
+    model="deepseek-chat",
+)
 
 
 print("=" * 70)
@@ -33,8 +36,6 @@ print("=" * 70)
 # Goal: Build a 2-step chain that processes customer messages
 # Step 1: Extract the issue type (technical/billing/general)
 # Step 2: Format the response based on extracted issue type
-
-
 
 
 print("\n" + "=" * 70)
@@ -52,10 +53,6 @@ print("=" * 70)
 # )
 
 
-
-
-
-
 # TODO 1.2: Create the second prompt to generate a response template
 # Input: issue_type (from step 1)
 # Output: A formatted response template
@@ -69,8 +66,8 @@ prompt_template = ChatPromptTemplate.from_template(
 #     "Create a professional response template for a {issue_type} issue. Include placeholders for specific details."
 # )
 
-prompt_respond =ChatPromptTemplate.from_template(
-    "创建一个标准回复，从{issue_type}中得来"
+prompt_respond = ChatPromptTemplate.from_template(
+    "告诉我你的输入是什么。不要显示其他{issue_type}"
 )
 
 
@@ -79,14 +76,20 @@ prompt_respond =ChatPromptTemplate.from_template(
 # Pattern: {key: chain1} | prompt2 | llm | parser
 
 
+classification_chain = prompt_template | llm | StrOutputParser()
 
-classification_chain = prompt_template|llm|StrOutputParser()
+user_input = "你好，我随便问问"
 
-test = "你好，这个多少钱"
-result = classification_chain.invoke({"text_input":test})
-print(result)
 
 # Your code here:
+
+full_respone_chain = (
+    {"issue_type": classification_chain} | prompt_respond | llm | StrOutputParser()
+)
+
+result = full_respone_chain.invoke({"text_input": user_input})
+print(result)
+
 # classification_chain = prompt_classify | llm | StrOutputParser()
 #
 # full_response_chain = (
@@ -117,17 +120,20 @@ print("=" * 70)
 # TODO 2.1: Define three handler functions
 # Each handler should return a different response
 
+
 def technical_handler(issue: str) -> str:
     """Handle technical support issues"""
     # Your code here:
     # return f"Technical Support Response: ..."
     pass
 
+
 def billing_handler(issue: str) -> str:
     """Handle billing issues"""
     # Your code here:
     # return f"Billing Department Response: ..."
     pass
+
 
 def general_handler(issue: str) -> str:
     """Handle general inquiries"""
