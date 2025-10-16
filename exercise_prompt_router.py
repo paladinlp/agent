@@ -100,6 +100,7 @@ print(result)
 # )
 
 print("11117")
+print("11117")
 # TODO 1.4: Test your chain
 # test_message = "My credit card was charged twice for the same order."
 # result = full_response_chain.invoke({"customer_message": test_message})
